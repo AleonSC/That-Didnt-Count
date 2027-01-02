@@ -189,7 +189,7 @@ namespace Picnic.Sim
         int ids = 1000;
         /// <summary>How many times they have come by themselves, and when they do again.</summary>
         public int Wave { get; private set; }
-        internal float NextWave = 10f;
+        public float NextWave = 10f;
         bool smelt;
 
         public Game(int seed) { luck = new Luck(seed); }
