@@ -93,7 +93,7 @@ namespace Prone
             if (g.Phase == Phase.Between || g.Over) { End = g.Scores[g.Half].How; fell = (int)g.Scores[g.Half].By; where = g.You.Room; Since = 9f; }
 
             // What they'll see first is there at once. Everything else comes while that is looked at
-            foreach (string n in Needed(g, Late, (int)Rules.Tour[0])) Get(n);
+            foreach (string n in Needed(g, Late, (int)(Late ? g.You.Room : g.It.Room))) Get(n);
             later.Clear();
             for (int r = 0; r < Rules.Rooms; r++) foreach (string n in Needed(g, Late, r)) if (!pictures.ContainsKey(n)) later.Enqueue(n);
             for (int r = 0; r < Rules.Rooms; r++) foreach (string n in Needed(g, !Late, r)) if (!pictures.ContainsKey(n)) later.Enqueue(n);
