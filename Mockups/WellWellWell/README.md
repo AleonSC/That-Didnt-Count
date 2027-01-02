@@ -2,7 +2,27 @@
 
 A mockup for a new horror game, one against one. You're both at the bottom of an old well, and something lives down there. Climb. Somebody up top is pushing the lid shut, and when it's closed, whoever is higher has won.
 
-So far these are only pictures of how it could look.
+**The first look can be played:** open `index.html` in a browser, against the computer.
+
+| | |
+|---|---|
+| **Mouse** | look and point |
+| **Hold click** (or Space) | climb, hand over hand, to the stone with the ring |
+| **F** | your lamp |
+| **E** (or right click) | push your rival when they're close: 2 m down |
+
+- **It goes after whoever is higher.** A lit lamp counts as 2 m. When it has you, it drags you 6 m down, and then it's gone for 5 seconds.
+- **Cracked stones** come off in your hand and hit whoever hangs below. They work on it, too. Without your lamp they're hard to see.
+- **The water rises,** and in it you climb half as fast.
+- After 75 seconds the lid is shut and the higher one wins. Or you climb out, all 20 m, before that. Best of three wells, and your rival gets quicker.
+
+![](pictures/play-rival.jpg)
+
+| | |
+|---|---|
+| ![](pictures/play-it.jpg) | ![](pictures/play-eyes.jpg) |
+
+`sim.js` has the rules and your rival without any pictures, and `node check.js` lets it play against itself and against people with one habit each. No habit won more than 58% of the time.
 
 ## The two looks
 
@@ -15,7 +35,7 @@ Both show the same moment: 41 seconds left, the lid is halfway across, and your 
 - **`1-eye`**: through your own eyes, looking up. Its arm goes past you to your rival. The rope on the right shows who hangs where, and the water.
 - **`2-paper`**: cut out of paper, with a lamp behind it, from the side. You see everything at once: both of you, the lid, and it.
 
-## How it could play (all open)
+## The idea
 
 - **It goes after whoever is higher.** So you'd rather hang just below your rival, and pass at the last second.
 - **The water rises,** so you can't both wait at the bottom.
@@ -33,4 +53,7 @@ python3 eye.py 1 40                # .5 16 for a quick look
 python3 paper.py 1 48
 python3 finish.py                  # moonlight, glow, grain
 node hud.js /tmp/well              # what's on the screen, into pictures/
+
+python3 figure.py                  # the playable one: every shape -> shapes.js
+node shot.js                       # pictures of it -> pictures/play-*.jpg, then whole matches, then a real mouse
 ```
