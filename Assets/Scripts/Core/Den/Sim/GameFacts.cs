@@ -102,6 +102,7 @@ namespace Den.Sim
             { "HangTime", (Genre.Fighting, 8) },
             { "QuietPlease", (Genre.Horror, 11) },
             { "YouWatchIt", (Genre.Horror, 6) },
+            { "AccidentProne", (Genre.Horror, 6) },
             { "GuestOfHorror", (Genre.Horror, 22) },
             { "SmallWheels", (Genre.Sports, 13) },
             { "LastTwoStanding", (Genre.Shooter, 15) },
