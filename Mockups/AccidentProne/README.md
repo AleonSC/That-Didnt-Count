@@ -4,7 +4,7 @@ A mockup for a new horror game, one against one, after the films where Death com
 
 **Play it: open `index.html` in a browser.** You play both sides against the computer: first you're late, then you're Death.
 
-![](pictures/play-toast.jpg)
+![](pictures/play-teeth.jpg)
 
 ## How it plays
 
@@ -20,7 +20,7 @@ It's 7:52. There's a chore in every room, and you have to be out by 8:00.
 - **Everything is through your own eyes.** Nothing tells you that something was nudged in another room, so Death's work is safe until you look at it.
 - **Death can only nudge what you can't see.** It has six nudges, and there are twelve things: three in every room. A nudge in the room you're in makes a faint scrape on the side where it happened.
 - **You look down while you do a chore.** Whatever's shiny there shows Death if it's in the room with you. Let go and look round. Or it's bluffing.
-- **Anything that's been nudged goes off after three seconds of work next to it.** It creaks shortly before that. Setting it right starts that over.
+- **Anything that's been nudged goes off after three seconds of work next to it.** It creaks shortly before that. Setting it right starts that over. If you'd rather not spend the time, do another room first, but you'll have to deal with it in the end.
 - **Then you swap.** Getting out beats not getting out, sooner beats later, and if nobody gets out, more chores win.
 
 | Bathroom | Bedroom | Kitchen | Hall |
@@ -56,7 +56,7 @@ python3 looks.py card 2 1          # and inset 2 1, contraption 2 2, clay 1 32, 
 python3 finish.py                  # the printing, the film
 node hud.js /tmp/prone             # what's on the screen, into pictures/
 
-python3 play.py kitchen room,close,death 16   # the playable one's rooms, also bath, bed and hall; then python3 play.py hand
+python3 play.py kitchen room,close,death 14   # the playable one's rooms, also bath, bed and hall; then python3 play.py hand
 python3 pack.py                    # with the film on them, into pictures.js
 node check.js                      # the computer against itself a few hundred times: who wins?
 node shot.js                       # the pictures of the playable one, and a round of each with a real mouse

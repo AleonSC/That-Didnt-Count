@@ -6,6 +6,7 @@ const die = (r, t, s) => S('you', `g.done = { bath: 9, bed: 3, kitchen: 2, hall:
 const SCENES = {
   'play-kitchen': S('you', `y.room = 'kitchen'; d.room = 'hall'; off('stove', 'ball'); PLAY.aim(-.6, .05); PLAY.run(1);`),
   'play-toast': S('you', `y.room = d.room = 'kitchen'; g.done.kitchen = 2.5; y.head = 1; PLAY.work(true); PLAY.glass(1); PLAY.run(.4);`),
+  'play-teeth': S('you', `y.room = d.room = 'bath'; g.done.bath = 2.5; y.head = 1; PLAY.work(true); PLAY.glass(1); PLAY.run(.45);`),
   'play-fix': S('you', `y.room = 'hall'; d.room = 'bath'; off('sword', 'skate'); PLAY.aim(0, -.25); PLAY.run(1); PLAY.hold('sword'); PLAY.run(.7);`),
   'play-bath': S('you', `y.room = 'bath'; d.room = 'hall'; off('soap', 'dryer', 'cabinet'); PLAY.aim(.6, 0); PLAY.run(1);`),
   'play-bed': S('you', `g.done.bed = 0; y.room = 'bed'; d.room = 'hall'; off('fan', 'case'); PLAY.aim(-.4, -.8); PLAY.run(1);`),
