@@ -1,0 +1,6 @@
+{
+    "name": "Prone.Sim",
+    "rootNamespace": "Prone.Sim",
+    "references": ["Foresight"],
+    "autoReferenced": true
+}
