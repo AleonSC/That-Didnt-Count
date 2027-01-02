@@ -5,6 +5,7 @@ const S = (t, you, rival, f) => `(() => { PLAY.begin(7, { think: () => ({ lamp: 
 const SCENES = {
   'play-climb': S(30, '0, 10', '-.75, 11.9', `PLAY.aim(-.1, -.15); PLAY.run(1); PLAY.hold(true); PLAY.run(.25);`),
   'play-it': S(24, '0, 9', '2.2, 7', `it.mode = 'climb'; it.z = 6.2; it.a = .25; it.after = 0; PLAY.aim(.1, .78); PLAY.run(1.1);`),
+  'play-dark': S(36, '0, 10', '2.6, 7', `PLAY.lamp(false); PLAY.aim(.05, -.1); PLAY.run(1);`),
   'play-grab': S(24, '0, 11', '.9, 10.6', `it.mode = 'climb'; it.z = 9.8; it.a = 0; it.after = 0; PLAY.aim(0, .8); PLAY.run(1.3);`),
   'play-rival': S(40, '0, 8', '.45, 11.2', `it.mode = 'climb'; it.z = 9.6; it.a = .1; it.after = 1; PLAY.aim(.15, -.35); PLAY.run(.75);`),
   'play-eyes': S(8, '0, 4.4', '2.6, 2.4', `PLAY.aim(.3, 1); PLAY.run(1.5);`),

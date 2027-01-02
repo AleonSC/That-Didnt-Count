@@ -12,7 +12,8 @@ A mockup for a new horror game, one against one. You're both at the bottom of an
 | **E** (or right click) | push your rival when they're close: 2 m down |
 
 - **It goes after whoever is higher.** A lit lamp counts as 2 m. When it has you, it drags you 6 m down, and then it's gone for 5 seconds.
-- **Cracked stones** come off in your hand and hit whoever hangs below. They work on it, too. Without your lamp they're hard to see.
+- **Cracked stones** come off in your hand: you drop 0.8 m, and the stone hits whoever hangs below. That works on it, too.
+- **Without your lamp** you can't see the cracks, and you need half as long again for every stone.
 - **The water rises,** and in it you climb half as fast.
 - After 75 seconds the lid is shut and the higher one wins. Or you climb out, all 20 m, before that. Best of three wells, and your rival gets quicker.
 
@@ -21,8 +22,9 @@ A mockup for a new horror game, one against one. You're both at the bottom of an
 | | |
 |---|---|
 | ![](pictures/play-it.jpg) | ![](pictures/play-eyes.jpg) |
+| ![](pictures/play-climb.jpg) | ![](pictures/play-dark.jpg) |
 
-`sim.js` has the rules and your rival without any pictures, and `node check.js` lets it play against itself and against people with one habit each. No habit won more than 58% of the time.
+`sim.js` has the rules and your rival without any pictures, and `node check.js` lets it play against itself and against people with one habit each. No habit won more than 54% of the time.
 
 ## The two looks
 
