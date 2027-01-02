@@ -3,7 +3,7 @@
 //   Some stones are loose: they come off in your hand, and hit whatever hangs below: your rival, or it.
 //   The lid shuts after TIME seconds. Then the higher one has won. Whoever climbs out before that has, too.
 (function (root) {
-  const R = { RADIUS: .98, DEPTH: 20, START: 2, TIME: 75, WATER: .12, REACH: 1.02, ARM: 1.24, HANG: .55, LAMP: 2, LOOSE: .17,
+  const R = { RADIUS: .98, DEPTH: 20, START: 2, TIME: 75, WATER: .12, REACH: .80, ARM: .98, HANG: .35, APART: .30, BLIND: 1.5, LAMP: 2, LOOSE: .17, SLIP: .8,
     GIVE: .34, OFF: .8, HIT: 1.6, PUSH: 1.8, FAR: 1.15, AGAIN: 5, DRAG: 6, IT: 1.3, GRAB: .9, BACK: 3.5, REST: 5, FIRST: 6 };
   class Rng { constructor(s) { this.s = s >>> 0 || 1; } next() { let t = this.s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; } in(a, b) { return a + (b - a) * this.next(); } }
   const TAU = Math.PI * 2, turn = d => d - TAU * Math.round(d / TAU), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -12,7 +12,7 @@
   class Game {
     constructor(seed = 1) {
       const r = this.rng = new Rng(seed); this.t = 0; this.left = R.TIME; this.water = 0; this.over = null; this.events = []; this.falling = []; this.holds = []; this.rows = [];
-      for (let z = .5, tries = 0; z < R.DEPTH - .2; z += .05) for (tries = 0; tries < 3; tries++) { const h = { a: r.in(-Math.PI, Math.PI), z: z + r.in(0, .05) }; if (this.near(h, .37).length) continue; h.id = this.holds.length; h.loose = z > 4 && r.next() < R.LOOSE; h.kind = Math.floor(r.in(0, 3)); h.tilt = r.in(-.2, .2); h.gone = false; this.holds.push(h); (this.rows[Math.floor(h.z)] ||= []).push(h); }
+      for (let z = .5, tries = 0; z < R.DEPTH - .2; z += .05) for (tries = 0; tries < 5; tries++) { const h = { a: r.in(-Math.PI, Math.PI), z: z + r.in(0, .05) }; if (this.near(h, R.APART).length) continue; h.id = this.holds.length; h.loose = z > 4 && r.next() < R.LOOSE; h.kind = Math.floor(r.in(0, 3)); h.tilt = r.in(-.2, .2); h.gone = false; this.holds.push(h); (this.rows[Math.floor(h.z)] ||= []).push(h); }
       this.p = [0, 2.1].map((a, i) => { const p = { i, a, z: R.START, vz: 0, mode: 'climb', hands: [], lamp: true, wait: 0, push: 0, busy: 0, slip: 0, best: 0, falls: 0 }; return p; }); this.p.forEach(p => this.cling(p, p.a, R.START));
       this.it = { a: 1, z: -2, mode: 'rest', wait: R.FIRST, after: -1, grab: 0, puzzled: 0 };
     }
@@ -31,7 +31,7 @@
     // can hand k of player p get to stone h?
     can(p, k, h) {
       const o = p.hands[1 - k], me = p.hands[k]; if (p.mode !== 'climb' || !o.h || o.to || me.to || me.off > 0 || o.give > 0 && !me.h || h.gone || h === me.h || h === o.h) return false;
-      const w = turn(h.a - o.h.a) * R.RADIUS * (k ? 1 : -1); return apart(h, o.h) < R.REACH && apart(h, { a: p.a, z: p.z + .12 }) < R.ARM && h.z > p.z - .5 && w > -.34 && !this.taken(h) && !this.crowded(p, h);
+      const w = turn(h.a - o.h.a) * R.RADIUS * (k ? 1 : -1); return apart(h, o.h) < R.REACH && apart(h, { a: p.a, z: p.z + .12 }) < R.ARM && h.z > p.z - .35 && w > -.34 && !this.taken(h) && !this.crowded(p, h);
     }
     crowded(p, h) { const q = this.p[1 - p.i]; return Math.abs(turn(h.a - q.a)) * R.RADIUS < .40 && h.z < q.z + .8 && h.z > q.z - 1.1; }
     // the hand that should go there: the lower one, unless only the other can
@@ -58,13 +58,13 @@
       p.push = Math.max(0, p.push - dt); p.busy = Math.max(0, p.busy - dt); if (q.lamp !== undefined && q.lamp !== p.lamp) { p.lamp = q.lamp; this.say('lamp', { by: p.i, on: p.lamp }); }
       if (p.mode === 'slip') { p.vz = Math.min(7, p.vz + 11 * dt); const d = p.vz * dt; p.z -= d; p.slip -= d; if (p.slip <= 0 || p.z < this.water - .4) { p.z = Math.max(p.z, this.water - .4, R.START * .6); if (!this.cling(p, p.a, p.z)) p.slip = .2; else this.say('catch', { by: p.i }); } return; }
       if (p.mode === 'drag') return; // it has you
-      const cold = p.z - .9 < this.water ? 1.8 : 1;
+      const cold = (p.z - .9 < this.water ? 1.8 : 1) * (p.lamp ? 1 : R.BLIND); // in the water, and feeling your way in the dark
       p.hands.forEach((h, k) => {
         if (h.off > 0 && (h.off -= dt) <= 0) h.off = 0;
         if (h.to) { h.t += dt / h.T; if (h.t >= 1) { h.h = h.to; h.to = null; h.t = 0; if (h.h.loose) { h.give = R.GIVE; this.say('crumble', { by: p.i, h: h.h }); } else this.say('grip', { by: p.i, h: h.h }); } }
-        else if (h.give > 0 && (h.give -= dt) <= 0) { const s = h.h; h.give = 0; h.h = null; h.off = R.OFF; s.gone = true; this.falling.push({ id: s.id, a: s.a, z: s.z, v: 0, by: p.i }); this.say('loose', { by: p.i, h: s }); }
+        else if (h.give > 0 && (h.give -= dt) <= 0) { const s = h.h; h.give = 0; h.h = null; h.off = R.OFF; s.gone = true; this.falling.push({ id: s.id, a: s.a, z: s.z, v: 0, by: p.i }); this.say('loose', { by: p.i, h: s }); return this.knock(p, R.SLIP, 'loose'); }
       });
-      if (!p.hands[0].h && !p.hands[1].h && !p.hands[0].to && !p.hands[1].to) return this.knock(p, 1, 'nothing');
+      if (p.mode !== 'climb') return; if (!p.hands[0].h && !p.hands[1].h && !p.hands[0].to && !p.hands[1].to) return this.knock(p, 1, 'nothing');
       if (q.push && this.canPush(p)) { const o = this.p[1 - p.i]; p.push = R.AGAIN; p.busy = .5; this.say('push', { by: p.i, up: o.z > p.z }); this.knock(o, R.PUSH, 'push'); }
       if (q.to && p.busy <= 0 && !q.to.gone) { const k = this.hand(p, q.to); if (k >= 0) { const h = p.hands[k], from = h.h || { a: p.a + (k ? .25 : -.25), z: p.z }; h.from = { a: from.a, z: from.z }; h.to = q.to; h.h = null; h.t = 0; h.T = (.26 + .20 * apart(from, q.to)) * cold; this.say('reach', { by: p.i, k }); } }
       const b = this.hang(p), m = p.hands.find(h => h.to); if (m) { const e = ease(m.t) * .5; b.a += turn(m.to.a - b.a) * e; b.z += (m.to.z - R.HANG - b.z) * e; } const f = 1 - Math.exp(-dt * 9); p.a += turn(b.a - p.a) * f; p.z += (b.z - p.z) * f; p.best = Math.max(p.best, p.z);
