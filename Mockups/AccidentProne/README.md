@@ -17,6 +17,7 @@ It's 7:52. There's a chore in every room, and you have to be out by 8:00.
 | Set right / nudge | Click and hold | Click and hold |
 | Change rooms | 1 to 4, or the list | 1 to 4, or the list |
 
+- **Nothing on the screen points out what's wrong.** The rules are on the card before the round; spotting it is up to you, and holding the mouse on any old thing looks the same.
 - **Everything is through your own eyes.** Nothing tells you that something was nudged in another room, so Death's work is safe until you look at it.
 - **Death can only nudge what you can't see.** It has six nudges, and there are twelve things: three in every room. A nudge in the room you're in makes a faint scrape on the side where it happened.
 - **You look down while you do a chore.** Whatever's shiny there shows Death if it's in the room with you. Let go and look round. Or it's bluffing.
