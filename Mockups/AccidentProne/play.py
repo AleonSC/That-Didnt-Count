@@ -233,28 +233,60 @@ def cuffs(*pairs):
 
 
 SK = dict(big=.98, paint='#d9a27e', m=(.46, 0, 0, 0), step=.0015, nails='#ecc3a6')
-def close(name, n, k):
-    """What you're doing, and the same with somebody behind you."""
-    R = ROOMS[name](); add = R.add; fist = ((.62, .8, .5), (.58, .8, .5), (.50, .72, .45), (.34, .55, .35)); loose = ((.30, .45, .3), (.26, .42, .3), (.22, .40, .3), (.20, .34, .25))
+TAU = 2 * np.pi; unit = lambda v: V3(*v) / np.linalg.norm(v); about = lambda p, M: move(*p) @ M @ move(*-V3(*p))
+FRAMES = {'bath': 12, 'bed': 12, 'kitchen': 12, 'hall': 16}
+# what changes while you work, in dots of the 1920 by 1080
+MOVES = {'bath': (0, 180, 1500, 1080), 'bed': (0, 440, 1920, 1080), 'kitchen': (440, 0, 1920, 880), 'hall': (0, 0, 1000, 800)}
+def chore(name, R):
+    """Your hands at work. Returns the camera, where Death stands and its light, and what moves: a thing, where it is, and how it moves over one round (0 to 1)."""
+    go = []; fist = ((.62, .8, .5), (.58, .8, .5), (.50, .72, .45), (.34, .55, .35)); loose = ((.30, .45, .3), (.26, .42, .3), (.22, .40, .3), (.20, .34, .25)); S1 = lambda t, a=0.: math.sin(TAU * (t + a))
     def held(w, d, back, left, curl, thumb, spread, at=None):
-        h = hand(w, d, back, left, curl, thumb, spread, **SK); g = V3(0, 0, 0) if at is None else V3(*at) - hand.grip; return h.at(move(*g)), V3(*w) + g
-    if name == 'kitchen':
-        cam = ((0, .54, 1.42), (.0, 1.36, 1.125), 64, -1.5); who, face = (.13, -.10, .02), (.75, .37, 1.9); ld = V3(.62, .62, .05); L_, lw = held(V3(-.235, 1.105, 1.025), ld, (-.35, .30, .90), True, loose, (.45, .35, .2), .10)
-        tip = (TOAST @ np.array([.055, -.044, .212, 1]))[:3]; u = V3(.42, -.50, .62); u /= np.linalg.norm(u); rd = V3(-.62, .62, -.18); rh, rw = held(V3(0, 0, 0), rd, (.30, .05, .95), False, fist, (.30, .55, .25), .04, tip + u * .215); rw = rw
-        add(join([tube([tip - V3(0, 0, .012), tip + u * .02, tip + u * .08, tip + u * .135, tip + u * .15], [(.002, .006), (.0022, .0095), (.0022, .0100), (.0024, .0085), (.004, .005)], '#dfe4e6', 16, 6, (.10, 1, 0, 0)), tube([tip + u * .15, tip + u * .17, tip + u * .22, tip + u * .275, tip + u * .285], [.0055, .0085, .0095, .0090, .005], '#e6dcc0', 18, 5, (.25, 0, 0, 0))]), None, 'knife')
-    if name == 'bath':
-        cam = ((0, .58, 1.50), (.03, 1.36, 1.09), 62, 1); who, face = (.30, -.55, .02), (.9, -.05, 1.95); ld = V3(.50, .70, .25); tb = V3(-.155, 1.02, 1.215); tp = V3(.25, 1.10, 1.045); u = V3(.95, .18, .20); u /= np.linalg.norm(u); L_, lw = held(V3(0, 0, 0), ld, (-.55, .05, .85), True, fist, (.30, .5, .25), .04, tb - u * .04); rd = V3(-.62, .55, .10); rh, rw = held(V3(0, 0, 0), rd, (.35, .25, .90), False, fist, (.25, .5, .3), .04, tp + V3(.05, 0, .01))
-        add(join([tube([tb - u * .10, tb - u * .03, tb + u * .05, tb + u * .085, tb + u * .115], [.0050, .0062, .0040, .0055, .0050], '#d8352c', 14, 7, gl)] + [tube([tb + u * (.083 + .0055 * i) + V3(0, k_ * .003, .004), tb + u * (.083 + .0055 * i) + V3(0, k_ * .003, .017)], [.0017, .0019], '#f4f6f6' if i % 2 else '#8fc0e6', 6, 2, (.7, 0, 0, 0)) for i in range(6) for k_ in (-1, 0, 1)] + [ball(tuple(tb + u * .098 + V3(0, 0, .021)), (.013, .006, .006), '#e9f6f2', gl, 16)]), None, 'brush'); v = V3(-.72, -.12, -.20); v /= np.linalg.norm(v); add(join([tube([tp - v * .09, tp - v * .085, tp - v * .02, tp + v * .035, tp + v * .045], [(.003, .024), (.004, .024), (.015, .021), (.016, .016), (.008, .008)], '#2f9a8a', 24, 7, (.25, 0, 0, 0)), tube([tp + v * .045, tp + v * .058], [.0065, .006], '#f2f2ed', 16, 2, gl)]), None, 'paste')
-    if name == 'bed':
-        cam = ((0, .50, 1.50), (.03, 1.25, 1.12), 62, -1); who, face = (.33, -.62, .02), (1.0, -.1, 1.9); ld = V3(.45, .80, .10); L_, lw = held(V3(-.190, .905, 1.170), ld, (-.35, -.10, .93), True, ((.10, .18, .12), (.08, .16, .12), (.10, .18, .14), (.14, .22, .16)), (.35, .25, .15), .09); wr = lw + ld / np.linalg.norm(ld) * .012; rd = V3(-.80, .36, .02); rh, rw = held(V3(0, 0, 0), rd, (.30, .30, .90), False, ((.50, .7, .4), (.46, .66, .4), (.36, .55, .3), (.24, .42, .25)), (.25, .45, .3), .05, wr + V3(.065, .0, .018))
-        add(join([tube([tuple(wr + V3(.040 * math.cos(a), 0, .034 * math.sin(a)) @ frame((0, 0, 0), ld, (0, 0, 1))[0].T * 1.0) for a in np.linspace(0, 2 * np.pi, 40)], [(.011, .0025)] * 40, '#3a2418', 10, 2, (.5, 0, 0, 0)), lathe([(0, 0), (0, .021), (.008, .021), (.009, .018), (.009, 0)], ['#c9a24a'] * 3 + ['#f4efe2'] * 2, 40, (.15, .6, 0, 0)).at(move(*(wr + V3(-.012, 0, .036))) @ rot('y', -20))]), None, 'watch')
-    if name == 'hall':
-        cam = ((0, .55, 1.50), (.02, 1.45, 1.02), 62, 1); who, face = (.30, -.60, .02), (.95, -.1, 1.95); ld = V3(.58, .58, -.42); g = V3(-.09, 1.36, 1.045); L_, lw = held(V3(0, 0, 0), ld, (-.25, .45, .85), True, ((.60, .7, .4), (.55, .7, .4), (.42, .62, .35), (.28, .5, .3)), (.25, .5, .25), .04, g); rd = V3(-.45, .75, -.20); rh, rw = held(V3(.37, 1.10, .965), rd, (.30, .28, .92), False, loose, (.45, .35, .2), .12)
-        ky = lambda M, c_='#d6b45a': join([tube([(.017 * math.cos(a), 0, .017 * math.sin(a) - .017) for a in np.linspace(0, 2 * np.pi, 24)], [.0042] * 24, c_, 10, 2, (.3, .4, 0, 0)), B(-.0045, .0045, -.0015, .0015, -.088, -.034, c_, (.3, .4, 0, 0)), B(.0045, .016, -.0015, .0015, -.086, -.078, c_, (.3, .4, 0, 0)), B(.0045, .013, -.0015, .0015, -.072, -.064, c_, (.3, .4, 0, 0))]).at(size(1.25)).at(M); add(join([tube([tuple(g + V3(.016 * math.cos(a), .002, .016 * math.sin(a) - .014)) for a in np.linspace(0, 2 * np.pi, 30)], [.0016] * 30, '#dfe4e6', 8, 2, ch), ky(move(*(g + V3(0, 0, -.027))) @ rot('y', 12)), ky(move(*(g + V3(.004, .004, -.027))) @ rot('y', -24) @ turn(30), '#c9ced2'), ky(move(*(g + V3(-.004, -.003, -.026))) @ rot('y', 38) @ turn(-40), '#a8763a')]), None, 'keys')
-    add(join([L_, rh]), None, 'you', [skinny()]); add(cuffs((lw, ld), (rw, rd)), None, 'cuffs'); camera(*cam); c = bpy.context.scene.camera; c.data.clip_start = .02; c.data.dof.use_dof = True; c.data.dof.focus_distance = float(np.linalg.norm(V3(*cam[1]) - V3(*cam[0]))); c.data.dof.aperture_fstop = 7.
-    shoot(f'{name}-close', n, k)
-    d = add(reaper(), np.array(move(*who)) @ turn(180 + math.degrees(math.atan2(-(0 - who[0]), 1.3 - who[1])) * .6), 'death'); d.visible_diffuse = d.visible_shadow = False; l = light('AREA', face, {'bed': 30, 'hall': 9}.get(name, 11), '#ffcf9c', (who[0], who[1] + .05, 1.68), size=.25); l.visible_glossy = False
-    P = {'kitchen': (0, 1.21, 1.04, .22), 'bath': (*MIRROR, .15), 'bed': (*SCREEN, .28), 'hall': (*TRAY, .22)}[name]; bpy.context.view_layer.update(); u, v = flatly(np.array([[P[0] + a * P[3], P[1], P[2] + b * P[3]] for a in (-1, 1) for b in (-1, 1)])); b = [int(max(0, u.min())) // 2 * 2, int(max(0, v.min())) // 2 * 2, int(min(1920, u.max())) // 2 * 2, int(min(1080, v.max())) // 2 * 2]; shoot(f'{name}-close-death', n, k, b)
+        h = hand(w, d, back, left, curl, thumb, spread, **SK); g = V3(0, 0, 0) if at is None else V3(*at) - hand.grip; w = V3(*w) + g; o = [R.add(h.at(move(*g)), None, 'you', [skinny()]), R.add(cuffs((w, d)), None, 'cuff')]; d = unit(d)
+        if name != 'bath': o.append(R.add(tube([w - d * .100, w - d * .114, w - d * .25, w - d * .48], [.040, .0455, .052, .060], '#2f78d6', 32, 10, flat), None, 'sleeve'))
+        if name == 'bed': [setattr(q, 'visible_glossy', False) for q in o]
+        return o, w
+    def moving(objs, f): go.extend((o, o.matrix_world.copy(), f) for o in objs)
+    if name == 'kitchen':  # fishing for the toast, with a knife, in a toaster that's on
+        cam = ((0, .54, 1.42), (.0, 1.36, 1.125), 64, -1.5); who, face = (.13, -.10, .02), (.75, .37, 1.9); held(V3(-.235, 1.105, 1.025), V3(.62, .62, .05), (-.35, .30, .90), True, loose, (.45, .35, .2), .10)
+        tip = (TOAST @ np.array([.055, -.044, .212, 1]))[:3]; u = unit((.42, -.50, .62)); h, _ = held(V3(0, 0, 0), V3(-.62, .62, -.18), (.30, .05, .95), False, fist, (.30, .55, .25), .04, tip + u * .215)
+        h.append(R.add(join([tube([tip - V3(0, 0, .012), tip + u * .02, tip + u * .08, tip + u * .135, tip + u * .15], [(.002, .006), (.0022, .0095), (.0022, .0100), (.0024, .0085), (.004, .005)], '#dfe4e6', 16, 6, (.10, 1, 0, 0)), tube([tip + u * .15, tip + u * .17, tip + u * .22, tip + u * .275, tip + u * .285], [.0055, .0085, .0095, .0090, .005], '#e6dcc0', 18, 5, (.25, 0, 0, 0))]), None, 'knife'))
+        moving(h, lambda t: move(*(u * .016 * (S1(t, .25) - 1) * .5)) @ about(tip, rot('y', 7 * S1(t)) @ rot('x', 3 * S1(t, .2))))
+        b = [o for o in bpy.context.scene.objects if o.name.startswith('toast') and 'toaster' not in o.name]; c = V3(0, 1.32, 1.12); moving(b, lambda t: move(0, 0, .011 * max(0., S1(t, -.06)) ** 1.5) @ about(c, rot('y', 4.5 * max(0., S1(t, -.06)))))
+    if name == 'bath':  # in the mirror: you, brushing
+        eye = V3(0, .58, 1.50); cam = (tuple(eye), (.125, 1.36, 1.14), 54, 1); who, face = (.22, -.55, .02), (.9, -.05, 1.95); mouth = eye + V3(.0, .075, -.115); grip = mouth + V3(-.075, .125, -.030); u = unit(mouth - grip); b = -V3(0, 1, 0); b = unit(b - u * float(b @ u)); tb = mouth - u * .098 - b * .012
+        h, lw = held(V3(0, 0, 0), V3(.42, -.15, .85), (-.35, .85, .15), True, fist, (.30, .5, .25), .04, tb - u * .04); d = unit((.42, -.15, .85)); el = lw - d * .27; sl = R.add(tube([lw - d * .10, lw - d * .18, el, el + V3(.03, -.04, .10), V3(-.17, .50, 1.30)], [.044, .050, .058, .062, .070], '#2f78d6', 24, 8, flat), None, 'sleeve')
+        h += [sl, R.add(join([tube([tb - u * .10, tb - u * .03, tb + u * .05, tb + u * .085, tb + u * .115], [.0050, .0062, .0040, .0055, .0050], '#d8352c', 14, 7, gl)] + [tube([tb + u * (.083 + .0055 * i) + b * .004, tb + u * (.083 + .0055 * i) + b * .016], [.0042, .0044], '#f4f6f6' if i % 2 else '#8fc0e6', 8, 2, (.7, 0, 0, 0)) for i in range(6)]), None, 'brush')]
+        p = human(YOU_, 'look'); p.v = np.array(p.v); p.v[(p.v[:, 0] > .205) & (p.v[:, 2] < 1.36)] = (.17, 0, 1.26)  # this arm is the one that's brushing
+        E_ = V3(0, -.105, 1.563); M = move(*(eye + V3(0, -.02, 0))) @ turn(180) @ rot('x', 12) @ move(*-E_); me = R.add(p, M, 'me'); me.visible_camera = me.visible_shadow = me.visible_diffuse = False
+        q = R.add(join([ball((x, -.112, 1.563), .0062, '#1d2326', gl, 12) for x in (-.034, .034)] + [ball((x, -.118, 1.478 + z), r, '#f4f8f8', (.35, 0, 0, 0), 14) for x, z, r in ((0, 0, .010), (.013, -.004, .008), (-.012, -.003, .007), (.004, -.012, .007))]), M, 'foam'); q.visible_camera = q.visible_shadow = False
+        moving(h, lambda t: move(*(u * .017 * S1(t) + V3(0, 0, .004) * S1(t, .25))) @ about(lw, rot('z', 3 * S1(t, .1)))); moving([me, q], lambda t: about(eye - V3(0, .08, .2), rot('y', 1.1 * S1(t, .05)) @ rot('z', 1.3 * S1(t))))
+        n_ = reflect(MIRROR, eye + V3(.085, -.10, -.045), eye); old = next(o for o in bpy.context.scene.objects if o.name.startswith('mirror')).matrix_world.copy(); new_ = facing(MIRROR, n_)
+        for o in bpy.context.scene.objects:
+            if o.name.startswith(('mirror', 'rim')): o.matrix_world = Matrix(new_.tolist())
+        tp = V3(.36, 1.12, .945); v = unit((-.80, -.35, 0)); R.add(join([tube([tp - v * .09, tp - v * .085, tp - v * .02, tp + v * .035, tp + v * .045], [(.003, .024), (.004, .024), (.015, .021), (.016, .016), (.008, .008)], '#2f9a8a', 24, 7, (.25, 0, 0, 0)), tube([tp + v * .045, tp + v * .058], [.0065, .006], '#f2f2ed', 16, 2, gl)]), None, 'paste')
+    if name == 'bed':  # doing up your watch
+        cam = ((0, .50, 1.50), (.03, 1.25, 1.12), 62, -1); who, face = (.33, -.62, .02), (1.0, -.1, 1.9); ld = V3(.45, .80, .10); L_, lw = held(V3(-.190, .905, 1.170), ld, (-.35, -.10, .93), True, ((.10, .18, .12), (.08, .16, .12), (.10, .18, .14), (.14, .22, .16)), (.35, .25, .15), .09); wr = lw + unit(ld) * .012; g = wr + V3(.065, .0, .018); rh, _ = held(V3(0, 0, 0), V3(-.80, .36, .02), (.30, .30, .90), False, ((.50, .7, .4), (.46, .66, .4), (.36, .55, .3), (.24, .42, .25)), (.25, .45, .3), .05, g)
+        w = R.add(join([tube([tuple(wr + V3(.040 * math.cos(a), 0, .034 * math.sin(a)) @ frame((0, 0, 0), ld, (0, 0, 1))[0].T * 1.0) for a in np.linspace(0, TAU, 40)], [(.011, .0025)] * 40, '#3a2418', 10, 2, (.5, 0, 0, 0)), lathe([(0, 0), (0, .021), (.008, .021), (.009, .018), (.009, 0)], ['#c9a24a'] * 3 + ['#f4efe2'] * 2, 40, (.15, .6, 0, 0)).at(move(*(wr + V3(-.012, 0, .036))) @ rot('y', -20))]), None, 'watch')
+        tail = R.add(tube([wr + V3(.012, -.004, .036), wr + V3(.034, -.004, .030), g + V3(-.008, 0, .004), g + V3(.012, 0, .001)], [(.0095, .0016)] * 4, '#4a2f20', 10, 8, (.5, 0, 0, 0)), None, 'strap'); w.visible_glossy = tail.visible_glossy = False; pull = unit((.80, -.30, .25))
+        moving(rh + [tail], lambda t: move(*(pull * .011 * (1 + S1(t)))) @ about(g, rot('y', -2.5 * S1(t)) @ rot('z', 2 * S1(t, .15)) @ rot('x', 7 * S1(t, .1)))); moving(L_ + [w], lambda t: about(wr, rot('y', 3.5 * S1(t, -.05)) @ rot('z', 1.5 * S1(t))) @ move(*(pull * .003 * S1(t))))
+    if name == 'hall':  # which one was it
+        cam = ((0, .55, 1.50), (.02, 1.45, 1.02), 62, 1); who, face = (.30, -.60, .02), (.95, -.1, 1.95); g = V3(-.09, 1.36, 1.045); h, _ = held(V3(0, 0, 0), V3(.58, .58, -.42), (-.25, .45, .85), True, ((.60, .7, .4), (.55, .7, .4), (.42, .62, .35), (.28, .5, .3)), (.25, .5, .25), .04, g); held(V3(.37, 1.10, .965), V3(-.45, .75, -.20), (.30, .28, .92), False, loose, (.45, .35, .2), .12)
+        ky = lambda c_: join([tube([(.017 * math.cos(a), 0, .017 * math.sin(a) - .017) for a in np.linspace(0, TAU, 24)], [.0042] * 24, c_, 10, 2, (.3, .4, 0, 0)), B(-.0045, .0045, -.0015, .0015, -.088, -.034, c_, (.3, .4, 0, 0)), B(.0045, .016, -.0015, .0015, -.086, -.078, c_, (.3, .4, 0, 0)), B(.0045, .013, -.0015, .0015, -.072, -.064, c_, (.3, .4, 0, 0))]).at(size(1.25)); h.append(R.add(tube([tuple(g + V3(.016 * math.cos(a), .002, .016 * math.sin(a) - .014)) for a in np.linspace(0, TAU, 30)], [.0016] * 30, '#dfe4e6', 8, 2, ch), None, 'ring'))
+        way = lambda t: move(.020 * S1(t), .012 * S1(t, .25), .030 + .030 * S1(t, .25)) @ about(g, rot('y', 2.5 * S1(t, .1)) @ rot('x', 4 * S1(t, .3))); moving(h, way)
+        for (p_, a_, z_, c_, s_) in (((0, 0, -.027), 12, 0, '#d6b45a', .0), ((.004, .004, -.027), -24, 30, '#c9ced2', .12), ((-.004, -.003, -.026), 38, -40, '#a8763a', .22)): o = R.add(ky(c_), move(*(g + V3(*p_))) @ rot('y', a_) @ turn(z_), 'key'); moving([o], lambda t, p=g + V3(*p_), s=s_: way(t) @ about(p, rot('y', 17 * S1(t, -.1 - s)) @ rot('x', 9 * S1(2 * t, s))))
+    return cam, who, face, go
+
+
+def close(name, n, k, only=None):
+    """What you're doing, round and round, and the same with somebody behind you."""
+    R = ROOMS[name](); cam, who, face, go = chore(name, R); camera(*cam); c = bpy.context.scene.camera; c.data.clip_start = .02; c.data.dof.use_dof = True; c.data.dof.focus_distance = float(np.linalg.norm(V3(*cam[1]) - V3(*cam[0]))); c.data.dof.aperture_fstop = 20. if name == 'bath' else 7.; N = FRAMES[name]
+    def pose(i):
+        for o, M, f in go: o.matrix_world = Matrix(np.asarray(f(i / N)).tolist()) @ M
+    P = {'kitchen': (0, 1.21, 1.04, .22), 'bath': (*MIRROR, .15), 'bed': (*SCREEN, .28), 'hall': (*TRAY, .22)}[name]; bpy.context.view_layer.update(); u, v = flatly(np.array([[P[0] + a * P[3], P[1], P[2] + b * P[3]] for a in (-1, 1) for b in (-1, 1)])); b = [int(max(0, u.min())) // 2 * 2, int(max(0, v.min())) // 2 * 2, int(min(1920, u.max())) // 2 * 2, int(min(1080, v.max())) // 2 * 2]
+    for i in range(N) if only is None else only: pose(i); shoot(f'{name}-close' + (f'-{i}' if i else ''), n, k, *([MOVES[name]] if i else []))
+    d = R.add(reaper(), np.array(move(*who)) @ turn(180 + math.degrees(math.atan2(-(0 - who[0]), 1.3 - who[1])) * .6), 'death'); d.visible_diffuse = d.visible_shadow = False; l = light('AREA', face, {'bed': 30, 'hall': 9}.get(name, 11), '#ffcf9c', (who[0], who[1] + .05, 1.68), size=.25); l.visible_glossy = False
+    for i in (range(N) if name in BOTH else (0,)) if only is None else only: pose(i); shoot(f'{name}-close-death' + (str(i) if i else ''), n, k, b)
+BOTH = ('bath', 'bed')  # where your own reflection gets in the way of Death's
 
 
 def paw(n, k):
