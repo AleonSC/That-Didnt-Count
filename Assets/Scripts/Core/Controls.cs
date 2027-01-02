@@ -217,6 +217,17 @@ public struct WatchInput
     public bool Down;
 }
 
+/// <summary>Somebody who is late for work, or Death: a pointer, and two things to hold. See Controls.LocalProne.</summary>
+public struct ProneInput
+{
+    /// <summary>How far the pointer goes this frame, in heights of the screen: x = right, y = up. Push: a stick, length ≤ 1.</summary>
+    public Vector2 Move, Push;
+    /// <summary>Held: a hand on something, and head down at work.</summary>
+    public bool Hold, Work;
+    /// <summary>0 to 3: pressed this frame, off to that room. Otherwise -1.</summary>
+    public int Room;
+}
+
 /// <summary>A hand over a lawn. See Controls.LocalPicnic.</summary>
 public struct PicnicInput
 {
@@ -496,6 +507,10 @@ public struct PointerEvent
 /// You Watch It uses Controls.LocalWatch():
 ///   Space (or left click, or F) held: head down and pick the lock. Let go: look up. The mouse looks a little to the sides
 ///   Gamepad:  A (or RT, or X), right stick looks
+///
+/// Accident Prone uses Controls.LocalProne(), for whoever is late and for Death:
+///   The mouse looks and points, left click (or F) held: put back or nudge, Space held: the chore, 1 to 4 rooms
+///   Gamepad:  either stick looks and points, A (or RT) held: put back or nudge, X (or LT) held: the chore, d-pad left, up, right, down: rooms 1 to 4
 ///
 /// Guest of Horror uses Controls.LocalManor(), for two very different pairs of hands:
 ///   The guest:  W S walk, A D turn, Left Shift run, E use, F (or right click) aim, Space (or left click) fire, Q turn around, H tonic, M map, T tank controls (on, off)
@@ -1242,6 +1257,22 @@ public static class Controls
         var stick = PadLook();
         input.Look = MouseDelta() * MouseSensitivity + stick * stick.magnitude * (StickLookSpeed * 0.5f * Time.unscaledDeltaTime);
         input.Down |= FpsKeyHeld(FpsJump) || FpsKeyHeld(FpsFire) || MouseHeld();
+        return input;
+    }
+
+    // ================================================================ late for work API
+
+    /// <summary>Nothing while the game is paused.</summary>
+    public static ProneInput LocalProne()
+    {
+        var input = new ProneInput { Room = -1 };
+        if (frozen) return input;
+        PadProne(ref input);
+        input.Push = Vector2.ClampMagnitude(input.Push, 1f);
+        input.Move = MouseDelta() * (MouseSensitivity / 0.1f / Mathf.Max(1, Screen.height));
+        input.Hold |= MouseHeld() || FpsKeyHeld(FpsFire);
+        input.Work |= FpsKeyHeld(FpsJump);
+        for (int i = 0; i < 4; i++) if (FpsKeyPressed(Digits[i + 1])) input.Room = i;
         return input;
     }
 
@@ -2152,6 +2183,20 @@ public static class Controls
         if (p != null) input.Down |= p.buttonSouth.isPressed || p.buttonWest.isPressed || p.rightTrigger.isPressed;
     }
 
+    static void PadProne(ref ProneInput input)
+    {
+        var p = Pad();
+        if (p == null) return;
+        Vector2 a = p.leftStick.ReadValue(), b = p.rightStick.ReadValue();
+        input.Push += a * a.magnitude + b * b.magnitude; // softer near the centre
+        input.Hold |= p.buttonSouth.isPressed || p.rightTrigger.isPressed;
+        input.Work |= p.buttonWest.isPressed || p.leftTrigger.isPressed;
+        if (p.dpad.left.wasPressedThisFrame) input.Room = 0;
+        if (p.dpad.up.wasPressedThisFrame) input.Room = 1;
+        if (p.dpad.right.wasPressedThisFrame) input.Room = 2;
+        if (p.dpad.down.wasPressedThisFrame) input.Room = 3;
+    }
+
     static void PadPicnic(ref PicnicInput input)
     {
         var p = Pad();
@@ -2501,6 +2546,7 @@ public static class Controls
     static void PadManor(ref ManorInput input, bool guest) { }
     static void PadQuiet(ref QuietInput input) { }
     static void PadWatch(ref WatchInput input) { }
+    static void PadProne(ref ProneInput input) { }
     static void PadPicnic(ref PicnicInput input) { }
     static void PadStand(ref StandInput input) { }
     static void PadDress(ref DressInput input) { }

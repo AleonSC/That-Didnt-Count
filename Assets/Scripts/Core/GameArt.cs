@@ -22,7 +22,7 @@ using UnityEngine;
 /// Eye Spy's (Art/EyeSpy/print.html), Sold Separately's (Art/SoldSeparately/menu.py),
 /// Pushover's (Art/Pushover/menu.py), Post Haste's (Art/PostHaste/menu.py), Pop 'Em's (Art/PopEm/press.py),
 /// Kick the Can's (Art/KickTheCan/press.py), Big Air's (its own models, in Resources/BigAir), Draw the Line's (Art/DrawTheLine/press.py), Spare Parts' (Art/SpareParts/README.md), Rabbit Hole's (Art/RabbitHole/menu.py),
-/// Robbers and Robbers' (Art/RobbersAndRobbers/README.md), Laser Tag's (Art/LaserTag/menu.py), Run It Back's (Art/RunItBack/menu.py), Wish You Were Here's (Art/WishYouWereHere/README.md), Shotgun's (Art/Shotgun/README.md), Moon Race's (Art/MoonRace/README.md), Splash Page's (Art/SplashPage/menu.py), Pointed Out's (Art/PointedOut/menu.py), You Watch It's (Art/YouWatchIt/menu.py), Double Time's (Art/DoubleTime/menu.py), Say Cheese's (Art/SayCheese/see.html), Tin Bull's (Art/TinBull/README.md), Loose Ball's (Art/LooseBall/README.md), Hang Time's (Art/HangTime/menu.py), Quiet Please's (Art/QuietPlease/menu.py), Guest of Horror's (Art/GuestOfHorror/menu.py), Small Wheels' (Tools/WheelsPress), Last Two Standing's (Art/LastTwoStanding/menu.py), Floor Model's (Art/FloorModel/menu.py), Hard Shoulder's (Art/HardShoulder/README.md), Dress Code's (Art/DressCode/menu.py), Half Light's (Art/HalfLight/menu.py), Big Crunch's (Art/BigCrunch/menu.py), Split the Party's (Art/SplitTheParty/menu.py) and the Handoff's (Art/TheHandoff/menu.py).
+/// Robbers and Robbers' (Art/RobbersAndRobbers/README.md), Laser Tag's (Art/LaserTag/menu.py), Run It Back's (Art/RunItBack/menu.py), Wish You Were Here's (Art/WishYouWereHere/README.md), Shotgun's (Art/Shotgun/README.md), Moon Race's (Art/MoonRace/README.md), Splash Page's (Art/SplashPage/menu.py), Pointed Out's (Art/PointedOut/menu.py), You Watch It's (Art/YouWatchIt/menu.py), Accident Prone's (Art/AccidentProne/menu.py), Double Time's (Art/DoubleTime/menu.py), Say Cheese's (Art/SayCheese/see.html), Tin Bull's (Art/TinBull/README.md), Loose Ball's (Art/LooseBall/README.md), Hang Time's (Art/HangTime/menu.py), Quiet Please's (Art/QuietPlease/menu.py), Guest of Horror's (Art/GuestOfHorror/menu.py), Small Wheels' (Tools/WheelsPress), Last Two Standing's (Art/LastTwoStanding/menu.py), Floor Model's (Art/FloorModel/menu.py), Hard Shoulder's (Art/HardShoulder/README.md), Dress Code's (Art/DressCode/menu.py), Half Light's (Art/HalfLight/menu.py), Big Crunch's (Art/BigCrunch/menu.py), Split the Party's (Art/SplitTheParty/menu.py) and the Handoff's (Art/TheHandoff/menu.py).
 /// To add one: build a scene, write a Picture method that draws its layers, and list both in `All`. Games without one get
 /// a plain red-vs-blue picture. The menu on the TV shows them as pixel art: run Art/Den/tv.py after changing one.
 ///
@@ -124,6 +124,7 @@ public static class GameArt
         { typeof(HangTime), new Entry { Tagline = "Keep swinging. It's a long way down", Draw = Swingers, Start = 0.4f } }, // drawn by its own shaders
         { typeof(QuietPlease), new Entry { Tagline = "She can't see you. She can hear you", Draw = Shushed, Start = 0.4f } }, // drawn by its own shaders
         { typeof(YouWatchIt), new Entry { Tagline = "It only moves when you don't look", Draw = Creeper, Start = 0.4f } }, // the game's own pictures
+        { typeof(AccidentProne), new Entry { Tagline = "Late for work. Death is early", Draw = Nudged, Start = 0.9f } }, // the game's own pictures
         { typeof(GuestOfHorror), new Entry { Tagline = "Dinner is served. Don't stay for it", Draw = Guests, Start = 0.4f } }, // moments of the game, by its own shaders
         { typeof(HardShoulder), new Entry { Tagline = "Don't slow down. Don't look up", Draw = Trucker, Start = 0.4f } }, // both of its films
         { typeof(SmallWheels), new Entry { Tagline = "The floor is off limits", Draw = Fingerboards, Start = 0.4f } }, // a moment of a real race
@@ -1679,6 +1680,20 @@ public static class GameArt
         if (Mathf.Min(on, each - on) < 0.07f) return; // you blinked
         float near = (int)(beat / each) / 3f, shake = near * near * 0.8f;
         c.Image(creeper[(int)(beat / each)], new Shift(shake * Sin(t * 47f), shake * Sin(t * 39f + 1f), 1.05f + 0.03f * on / each));
+    }
+
+    static readonly Texture2D[] nudged = new Texture2D[3];
+
+    /// <summary>Accident Prone: a bony hand, a quiet kitchen, and then it isn't. Art/AccidentProne/menu.py took the pictures.</summary>
+    static void Nudged(Canvas c, float t)
+    {
+        c.Box(0f, 0f, 900f, 900f, new Color(0.02f, 0.02f, 0.03f));
+        for (int i = 0; i < nudged.Length; i++) if (nudged[i] == null) nudged[i] = Resources.Load<Texture2D>("AccidentProne/Menu" + i);
+        foreach (var p in nudged) if (p == null) return;
+        float beat = Mathf.Repeat(t, 3.2f), push = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(beat / 0.9f)) - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((beat - 1.6f) / 0.6f));
+        bool off = beat > 0.9f && beat < 3f;
+        c.Image(nudged[off ? 1 : 0], new Shift(off ? 0.7f * Sin(t * 43f) * Mathf.Clamp01(1.3f - beat) : 0f, 0f, 1.04f));
+        c.Image(nudged[2], new Shift(150f - 150f * push, 110f - 110f * push, 1.04f));
     }
 
     static readonly Texture2D[] guests = new Texture2D[4];
