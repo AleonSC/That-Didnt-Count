@@ -1885,7 +1885,8 @@ Markers only one player should see go on `Make.PrivateLayer(playerIndex)`.
 Most games keep their rules in a `Sim/` folder that works without a scene, with tests next to it in `Tests/`.
 - **In Unity:** Window → General → Test Runner → EditMode → Run All.
 - **Without Unity**, in about half a minute: `dotnet test Tools/Tests` ([.NET 8 SDK](https://dotnet.microsoft.com/download)). `Unity.cs` there stands in for the few things the rules use from Unity. This also tests the online connection, Saber Duel and the grapple in Sumo Ring.
-- **On GitHub** they run by themselves whenever a script changes (`.github/workflows/tests.yml`). They don't compile the rest of the game: only Unity does.
+- **Every `.asmdef` on its own:** those tests all go into one assembly, where `internal` keeps nobody out. In Unity every `Sim/` and `Tests/` is its own, and one mistake there keeps the whole game from going into Play mode. So `AssembliesTests.cs`, part of the same `dotnet test`, also compiles each of them alone, with only the references its `.asmdef` names, and looks whether the rest of the game uses anything `internal`. What a `Tests/` folder needs from its `Sim/` has to be `public`.
+- **On GitHub** they run by themselves whenever a script changes (`.github/workflows/tests.yml`). They don't fully compile the rest of the game: only Unity does.
 
 ## Structure
 - `Core/GameManager.cs` — round loop, scoring, scenario rotation, HUD
